@@ -528,3 +528,33 @@ sys_pipe(void)
   }
   return 0;
 }
+
+uint64
+sys_mutex(void)
+{
+  struct file *f;
+  if (mutexalloc(&f) < 0)
+    return -1;
+  int fd = fdalloc(f);
+  if (fd < 0)
+    fileclose(f);
+  return fd;
+}
+
+uint64
+sys_mutex_lock(void)
+{
+  struct file *f;
+  if (argfd(0, 0, &f) < 0 || f->type != FD_MUTEX)
+    return -1;
+  return mutexlock(f->mutex);
+}
+
+uint64
+sys_mutex_unlock(void)
+{
+  struct file *f;
+  if (argfd(0, 0, &f) < 0 || f->type != FD_MUTEX)
+    return -1;
+  return mutexunlock(f->mutex);
+}
