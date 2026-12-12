@@ -699,3 +699,51 @@ procdump(void)
     printk("\n");
   }
 }
+
+int
+ps_listinfo(uint64 dst, int lim)
+{
+  struct proc *caller = myproc();
+  int count = 0;
+
+  if (dst == 0 || lim < 0)
+    return -1;
+
+  for (struct proc *p = proc; p < &proc[NPROC]; p++) {
+    struct procinfo info = {0};
+    struct proc *parent = 0;
+
+    acquire(&wait_lock);
+    acquire(&p->lock);
+    if (p->state == UNUSED || p->state == USED) {
+      release(&p->lock);
+      release(&wait_lock);
+      continue;
+    }
+    if (count < lim) {
+      info.pid = p->pid;
+      info.state = p->state;
+      safestrcpy(info.name, p->name, sizeof(info.name));
+      parent = p->parent;
+    }
+    release(&p->lock);
+
+    // wait_lock keeps the parent from being reaped or replaced.
+    if (parent) {
+      acquire(&parent->lock);
+      info.ppid = parent->pid;
+      release(&parent->lock);
+    }
+    release(&wait_lock);
+
+    if (count < lim) {
+      if (dst > caller->sz || sizeof(info) > caller->sz - dst ||
+          copyout(caller->pagetable, caller->sz, dst, (char *)&info,
+                  sizeof(info)) < 0)
+        return -1;
+      dst += sizeof(info);
+    }
+    count++;
+  }
+  return count;
+}
