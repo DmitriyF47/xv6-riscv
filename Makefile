@@ -23,6 +23,7 @@ OBJS = \
   $K/log.o \
   $K/sleeplock.o \
   $K/file.o \
+  $K/mutex.o \
   $K/pipe.o \
   $K/exec.o \
   $K/sysfile.o \
@@ -146,6 +147,7 @@ UPROGS=\
 	$U/_usertests\
 	$U/_grind\
 	$U/_wc\
+	$U/_mutextest\
 	$U/_zombie\
 	$U/_logstress\
 	$U/_forphan\
